@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotsQuick App - NKK Express Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-blue: #75AADB;
+            --primary-black: #000000;
+            --background: #F5F5F5;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .showcase-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .header .buyer-badge {
+            background: gold;
+            color: #333;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            margin-top: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Main Layout */
+        .showcase-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Phone Container */
+        .phone-container {
+            flex: 1;
+            min-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .phone-frame {
+            width: 380px;
+            height: 780px;
+            background: #111;
+            border-radius: 50px;
+            padding: 15px 10px;
+            box-shadow: var(--shadow), 0 0 0 10px #333, 0 0 0 12px #666;
+            position: relative;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .app-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 30px;
+            background: #111;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 10;
+        }
+
+        .home-indicator {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 5px;
+            background: #ddd;
+            border-radius: 3px;
+            z-index: 10;
+        }
+
+        .camera {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: #333;
+            border-radius: 50%;
+            border: 2px solid #222;
+            z-index: 11;
+        }
+
+        .speaker {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 4px;
+            background: #222;
+            border-radius: 2px;
+            z-index: 11;
+        }
+
+        .volume-buttons {
+            position: absolute;
+            left: -5px;
+            top: 120px;
+            width: 5px;
+            height: 60px;
+            background: #333;
+            border-radius: 5px 0 0 5px;
+        }
+
+        .power-button {
+            position: absolute;
+            right: -5px;
+            top: 140px;
+            width: 5px;
+            height: 40px;
+            background: #333;
+            border-radius: 0 5px 5px 0;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            flex: 1;
+            min-width: 400px;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .controls-panel h2 {
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 10px;
+        }
+
+        .screen-selector {
+            margin-bottom: 30px;
+        }
+
+        .screen-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .screen-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #f0f0f0;
+            color: #333;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .screen-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .screen-btn.active {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-black);
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-blue);
+        }
+
+        .feature-card h3 {
+            color: var(--primary-black);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feature-card ul {
+            padding-left: 25px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .feature-card li {
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .badge-android {
+            background: #3DDC84;
+            color: #333;
+        }
+
+        .badge-web {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .language-demo {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .lang-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .lang-btn.en {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .lang-btn.tn {
+            background: var(--primary-black);
+            color: white;
+        }
+
+        .payment-demo {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .payment-method {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px;
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .payment-method.orange {
+            border-color: #ff6b00;
+        }
+
+        .next-steps {
+            background: var(--primary-black);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .next-steps h3 {
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+        }
+
+        .next-steps ol {
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .showcase-layout {
+                flex-direction: column;
+            }
+            
+            .phone-frame {
+                width: 340px;
+                height: 700px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="showcase-container">
+        <div class="header">
+            <h1>📱 BotsQuick for NKK Express</h1>
+            <p>GO AHEAD AND TEST IT, PRESS SOMETHING</p>
+            <div class="buyer-badge">⭐ For: NKK ⭐</div>
+        </div>
+
+        <div class="showcase-layout">
+            <!-- Left Side: Phone with App -->
+            <div class="phone-container">
+                <div class="phone-frame">
+                    <div class="phone-notch"></div>
+                    <div class="camera"></div>
+                    <div class="speaker"></div>
+                    <div class="volume-buttons"></div>
+                    <div class="power-button"></div>
+                    <div class="phone-screen">
+                        <iframe class="app-iframe" id="app-frame" src="https://wong-debug.github.io/demo-bus/" frameborder="0"></iframe>
+                    </div>
+                    <div class="home-indicator"></div>
+                </div>
+                <p style="color: white; margin-top: 15px;">⬆️ Live App Running Above ⬆️</p>
+            </div>
+
+            <!-- Right Side: Controls and Info -->
+            <div class="controls-panel">
+                <h2>🎮 Interactive Demo</h2>
+                
+                <!-- Screen Navigation -->
+                <div class="screen-selector">
+                    <h3>Navigate Through the App:</h3>
+                    <div class="screen-buttons">
+                        <button class="screen-btn active" onclick="navigateTo('index.html')">🏠 Language</button>
+                        <button class="screen-btn" onclick="navigateTo('home.html')">🏡 Home</button>
+                        <button class="screen-btn" onclick="navigateTo('booking.html')">📅 Booking</button>
+                        <button class="screen-btn" onclick="navigateTo('seats.html')">💺 Seats</button>
+                        <button class="screen-btn" onclick="navigateTo('payment.html')">💰 Payment</button>
+                        <button class="screen-btn" onclick="navigateTo('confirmation.html')">✅ Confirmation</button>
+                    </div>
+                </div>
+
+                <!-- Language Demo -->
+                <div class="feature-card">
+                    <h3>🌍 Bilingual Support</h3>
+                    <p>The app fully supports both English and Setswana:</p>
+                    <div class="language-demo">
+                        <button class="lang-btn en" onclick="setLanguage('en')">🇬🇧 English</button>
+                        <button class="lang-btn tn" onclick="setLanguage('tn')">🇧🇼 Setswana</button>
+                    </div>
+                    <p><small>Try switching languages - all text changes instantly!</small></p>
+                </div>
+
+                <!-- Key Features -->
+                <div class="feature-card">
+                    <h3>✨ Key Features</h3>
+                    <ul>
+                        <li><strong>Interactive Seat Selection</strong> - Choose seats with visual feedback (green/red/blue)</li>
+                        <li><strong>Multiple Payment Methods</strong> - Orange Money, Credit Cards, Cash at Terminal</li>
+                        <li><strong>Booking Reference System</strong> - Each booking gets a unique NKK reference number</li>
+                        <li><strong>Print Tickets</strong> - Users can print their confirmation</li>
+                    </ul>
+                </div>
+
+                <!-- Payment Demo -->
+                <div class="feature-card">
+                    <h3>💳 Payment Integration</h3>
+                    <p>Multiple payment options ready:</p>
+                    <div class="payment-demo">
+                        <div class="payment-method orange">📱 Orange Money</div>
+                        <div class="payment-method">💳 Credit Card</div>
+                        <div class="payment-method">💰 Cash</div>
+                    </div>
+                    <p><small>Orange Money API integration ready - fully automated payments</small></p>
+                </div>
+
+                <!-- Platform Info -->
+                <div class="feature-card">
+                    <h3>📲 Platform Ready</h3>
+                    <p>
+                        <span class="badge badge-android">✓ Android APK Ready</span>
+                        <span class="badge badge-web">✓ Website Live</span>
+                    </p>
+                    <p>Can be on Play Store within 48 hours. iOS version available on request.</p>
+                </div>
+
+                <!-- Next Steps -->
+                <div class="next-steps">
+                    <h3>🎯 What You're Seeing:</h3>
+                    <ol>
+                        <li><strong>Step 1:</strong> Language selection (English/Setswana)</li>
+                        <li><strong>Step 2:</strong> Home screen with "Book a Bus"</li>
+                        <li><strong>Step 3:</strong> Select route, date, and time</li>
+                        <li><strong>Step 4:</strong> Interactive seat map (live availability)</li>
+                        <li><strong>Step 5:</strong> Customer info and payment</li>
+                        <li><strong>Step 6:</strong> Booking confirmation with reference number</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>BotsQuick for NKK Express | Botswana's Modern Bus Booking Solution</p>
+            <p>📧 demo@botsquick | 📞 +267 78551586</p>
+        </div>
+    </div>
+
+    <script>
+        // Navigate to different screens in the iframe
+        function navigateTo(page) {
+            const iframe = document.getElementById('app-frame');
+            const currentLang = localStorage.getItem('userLanguage') || 'en';
+            
+            // Update the iframe source
+            iframe.src = `https://wong-debug.github.io/demo-bus/${page}`;
+            
+            // Update active button
+            document.querySelectorAll('.screen-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // After a short delay, reapply language
+            setTimeout(() => {
+                iframe.contentWindow.postMessage({ type: 'setLanguage', lang: currentLang }, '*');
+            }, 500);
+        }
+
+        // Set language in the iframe
+        function setLanguage(lang) {
+            localStorage.setItem('userLanguage', lang);
+            const iframe = document.getElementById('app-frame');
+            iframe.contentWindow.postMessage({ type: 'setLanguage', lang: lang }, '*');
+            
+            // Show feedback
+            alert(`Language set to: ${lang === 'en' ? 'English' : 'Setswana'}`);
+        }
+
+        // Listen for messages from iframe
+        window.addEventListener('message', function(event) {
+            if (event.data.type === 'languageChanged') {
+                console.log('App language changed to:', event.data.lang);
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if there's a stored language
+            const savedLang = localStorage.getItem('userLanguage');
+            if (savedLang) {
+                setTimeout(() => {
+                    const iframe = document.getElementById('app-frame');
+                    iframe.contentWindow.postMessage({ type: 'setLanguage', lang: savedLang }, '*');
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
